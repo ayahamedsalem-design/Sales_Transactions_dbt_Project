@@ -1,0 +1,187 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU02",
+      "reportVersionAtImport": {
+        "visual": "2.6.0",
+        "report": "3.1.0",
+        "page": "2.3.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "Custom1504953658983912.json",
+      "reportVersionAtImport": {
+        "visual": "2.14.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "true"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU02",
+          "path": "BaseThemes/CY26SU02.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "Custom1504953658983912.json",
+          "path": "Custom1504953658983912.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "customer1__onhover_onpress5414296848537363.png",
+          "path": "customer1__onhover_onpress5414296848537363.png",
+          "type": "Image"
+        },
+        {
+          "name": "customer1__onhover_onpress7672809343035675.png",
+          "path": "customer1__onhover_onpress7672809343035675.png",
+          "type": "Image"
+        },
+        {
+          "name": "customer1_default28803301708304285.png",
+          "path": "customer1_default28803301708304285.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard1_default22931457229253116.png",
+          "path": "dashboard1_default22931457229253116.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard1_onhover_onpress2992082989507311.png",
+          "path": "dashboard1_onhover_onpress2992082989507311.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard1_onhover_onpress37008283968710165.png",
+          "path": "dashboard1_onhover_onpress37008283968710165.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard2_default5536409851024228.png",
+          "path": "dashboard2_default5536409851024228.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard2_onhover_onpress091118681731023.png",
+          "path": "dashboard2_onhover_onpress091118681731023.png",
+          "type": "Image"
+        },
+        {
+          "name": "dashboard2_onhover_onpress18435464537147905.png",
+          "path": "dashboard2_onhover_onpress18435464537147905.png",
+          "type": "Image"
+        },
+        {
+          "name": "filter_default012336759734507985.png",
+          "path": "filter_default012336759734507985.png",
+          "type": "Image"
+        },
+        {
+          "name": "filter_onhover_onpress10140719945066579.png",
+          "path": "filter_onhover_onpress10140719945066579.png",
+          "type": "Image"
+        },
+        {
+          "name": "filter_onhover_onpress7477155356819654.png",
+          "path": "filter_onhover_onpress7477155356819654.png",
+          "type": "Image"
+        },
+        {
+          "name": "globe_default33177347246866573.png",
+          "path": "globe_default33177347246866573.png",
+          "type": "Image"
+        },
+        {
+          "name": "globe_onhover_onpress20929426368374393.png",
+          "path": "globe_onhover_onpress20929426368374393.png",
+          "type": "Image"
+        },
+        {
+          "name": "globe_onhover_onpress9939929575032768.png",
+          "path": "globe_onhover_onpress9939929575032768.png",
+          "type": "Image"
+        },
+        {
+          "name": "Ikea_Logo6824649516802648.jpg",
+          "path": "Ikea_Logo6824649516802648.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "product__onhover_onpress46284977188022147.png",
+          "path": "product__onhover_onpress46284977188022147.png",
+          "type": "Image"
+        },
+        {
+          "name": "product__onhover_onpress7453538101865647.png",
+          "path": "product__onhover_onpress7453538101865647.png",
+          "type": "Image"
+        },
+        {
+          "name": "product_default9998407228431923.png",
+          "path": "product_default9998407228431923.png",
+          "type": "Image"
+        },
+        {
+          "name": "world-countries7444843028479838.json",
+          "path": "world-countries7444843028479838.json",
+          "type": "ShapeMap"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225"
+  },
+  "linguisticSchemaSyncVersion": 2
+}

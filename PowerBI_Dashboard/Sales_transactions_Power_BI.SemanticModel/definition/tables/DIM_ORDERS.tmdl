@@ -1,0 +1,195 @@
+table DIM_ORDERS
+	lineageTag: bc08efbb-221c-4ad4-b37d-3b0b9b150cb8
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: 434860ef-c933-4374-a3d8-208b9ff7ca7f
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: string
+		lineageTag: 29f28a22-d1f0-499f-a467-6521ae259fe3
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_ID
+		dataType: string
+		lineageTag: 814b6186-ba86-4139-828d-4f143748031e
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STORE_ID
+		dataType: string
+		lineageTag: 40ca7c33-2c57-4085-8fa4-99d06d39ca3e
+		summarizeBy: none
+		sourceColumn: STORE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: da982bd9-34d8-4e60-af24-6eac6d5e8d31
+		summarizeBy: none
+		sourceColumn: ORDER_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ORDER_TIME
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: b9498250-279f-43a5-9d35-b7ce8b49bfe4
+		summarizeBy: none
+		sourceColumn: ORDER_TIME
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column ORDER_YEAR
+		dataType: double
+		lineageTag: 2bc2d477-b11b-43bd-b5fc-d3135b5775cc
+		summarizeBy: sum
+		sourceColumn: ORDER_YEAR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALES_CHANNEL
+		dataType: string
+		lineageTag: 4225e775-dc23-480f-b5f9-e88cfdfaf1a7
+		summarizeBy: none
+		sourceColumn: SALES_CHANNEL
+
+		annotation SummarizationSetBy = Automatic
+
+	column DISCOUNT_PERCENTAGE
+		dataType: double
+		lineageTag: 0b6d2de1-75c7-4ab7-8a4a-2996ef6690f8
+		summarizeBy: sum
+		sourceColumn: DISCOUNT_PERCENTAGE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENT_METHOD
+		dataType: string
+		lineageTag: 341f0293-1a6c-4ebc-8c43-efb7b6cbe9dd
+		summarizeBy: none
+		sourceColumn: PAYMENT_METHOD
+
+		annotation SummarizationSetBy = Automatic
+
+	column SALES_REPRESENTATIVE
+		dataType: string
+		lineageTag: 4e48ba5a-0f7c-4650-be08-94af31e45098
+		summarizeBy: none
+		sourceColumn: SALES_REPRESENTATIVE
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROMOTION_CODE
+		dataType: string
+		lineageTag: 8c1298f3-e174-40d6-98f5-f352726e1aa8
+		summarizeBy: none
+		sourceColumn: PROMOTION_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column SHIPPING_METHOD
+		dataType: string
+		lineageTag: cb4f922f-faec-430a-8d28-538819f4d44f
+		summarizeBy: none
+		sourceColumn: SHIPPING_METHOD
+
+		annotation SummarizationSetBy = Automatic
+
+	column DELIVERY_DAYS
+		dataType: double
+		lineageTag: 281dade5-1eb2-4e17-9ff5-135dc09c3772
+		summarizeBy: sum
+		sourceColumn: DELIVERY_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RETURN_FLAG
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6f4032be-f4e1-4994-8a25-5f659da195ba
+		summarizeBy: none
+		sourceColumn: RETURN_FLAG
+
+		annotation SummarizationSetBy = Automatic
+
+	column RETURN_REASON
+		dataType: string
+		lineageTag: 48a5b28c-165e-4d80-87f8-d61671145467
+		summarizeBy: none
+		sourceColumn: RETURN_REASON
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_STATUS
+		dataType: string
+		lineageTag: 6e6da302-2f75-4030-94b3-1511e21b3651
+		summarizeBy: none
+		sourceColumn: ORDER_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_RATING
+		dataType: double
+		lineageTag: f0393002-c29e-4775-970a-b5c65e03ac3e
+		summarizeBy: sum
+		sourceColumn: CUSTOMER_RATING
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Delivery Bucket' =
+			
+			SWITCH(
+			    TRUE(),
+			    [DELIVERY_DAYS] <= 2, "1-2 Days (Fast)",
+			    [DELIVERY_DAYS] <= 5, "3-5 Days (Standard)",
+			    "5+ Days (Delayed)"
+			)
+		lineageTag: 068c855e-816b-4373-aba2-80461e9ac1eb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ORDERS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("JBTBJML-WY02104.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    CLEANED_SALES_TRANSACTIONS_Database = Source{[Name="CLEANED_SALES_TRANSACTIONS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = CLEANED_SALES_TRANSACTIONS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    DIM_ORDERS_Table = PUBLIC_Schema{[Name="DIM_ORDERS",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(DIM_ORDERS_Table,{{"ORDER_TIME", type time}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Changed Type",{{"ORDER_ID", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"ORDER_ID", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"ORDER_ID", Text.Upper, type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Uppercased Text", {"ORDER_ID"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

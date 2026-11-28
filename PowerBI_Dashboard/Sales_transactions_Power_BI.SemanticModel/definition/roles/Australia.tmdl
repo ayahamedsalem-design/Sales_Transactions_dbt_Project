@@ -1,0 +1,7 @@
+role Australia
+	modelPermission: read
+
+	tablePermission DIM_STORES = [COUNTRY] == "Australia"
+
+	annotation PBI_Id = 3c6fa33e23f84ec89f563cd023e1a74c
+

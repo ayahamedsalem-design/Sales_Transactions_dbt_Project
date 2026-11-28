@@ -1,0 +1,655 @@
+table Mesures
+	lineageTag: 45f15f68-5c42-437d-a600-df5dfb7cba4f
+
+	measure Quantity_Returned =
+			CALCULATE(
+			    SUM(FCT_TRANSACTIONS[QUANTITY]),
+			    DIM_ORDERS[RETURN_FLAG] = TRUE()
+			    )
+		lineageTag: b37a96a7-8cad-470d-abc0-14e08e53cfd6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Average_Retail_Price = AVERAGE( DIM_PRODUCTS[UNIT_PRICE])
+		lineageTag: 978535e7-dcc7-402d-9b18-461afb051abf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Quantity_Sold =
+			CALCULATE(
+			    SUM(FCT_TRANSACTIONS[QUANTITY]),
+			    DIM_ORDERS[RETURN_FLAG] = FALSE()
+			)
+		lineageTag: e668bfd1-7848-47d4-854d-c5992a486e9c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Returnes =
+			CALCULATE(
+			    SUM(FCT_TRANSACTIONS[QUANTITY]),
+			    DIM_ORDERS[RETURN_FLAG] = TRUE()
+			)
+		formatString: 0
+		lineageTag: b66a2e7d-8109-4f2c-a0bf-ef2d2dbe50bf
+
+	measure Total_Orders =
+			DISTINCTCOUNT(
+			    DIM_ORDERS[ORDER_ID]
+			)
+		formatString: 0
+		lineageTag: 36c94ba6-1dcd-4d6d-81ef-1a50dcd94c20
+
+	measure Total_Customers =
+			DISTINCTCOUNT(
+			    DIM_ORDERS[CUSTOMER_ID]
+			    )
+		lineageTag: 79954f5e-b94e-48f8-9f32-2936116aaf49
+
+	measure Return_Rate = ```
+			DIVIDE( 
+			    [Quantity_Returned],
+			    SUM(FCT_TRANSACTIONS[QUANTITY])
+			)
+			```
+		lineageTag: 9aead149-84fd-4f77-bf52-e75f97ae5789
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Most_Returned_Product = ```
+			
+			VAR TopReturnedTable = 
+			    TOPN(
+			        1,
+			        ALLSELECTED(DIM_PRODUCTS[PRODUCT_NAME]),
+			        CALCULATE(
+			            COUNTROWS(DIM_ORDERS),
+			            DIM_ORDERS[RETURN_FLAG] = TRUE()
+			        ),
+			        DESC
+			    )
+			VAR TopReturnCount = 
+			    CALCULATE(
+			        COUNTROWS(DIM_ORDERS),
+			        TopReturnedTable,
+			        DIM_ORDERS[RETURN_FLAG] = TRUE()
+			    )
+			RETURN
+			    CONCATENATEX(
+			        TopReturnedTable,
+			        DIM_PRODUCTS[PRODUCT_NAME] & " (" & 
+			        FORMAT(TopReturnCount, "#,##0") & " returns)",
+			        ", "
+			  )
+			```
+		lineageTag: df7c1bd3-9f9d-43d8-8a5f-a2973dddb35e
+
+	measure Most_Sold_Product = ```
+			
+			VAR TopProduct = 
+			    TOPN(1,
+			    VALUES(DIM_PRODUCTS[PRODUCT_NAME]),
+			    [Quantity_Sold],
+			    DESC
+			    )
+			RETURN(
+			    MAXX(
+			        TopProduct,
+			        [PRODUCT_NAME] 
+			        & " (" 
+			        & FORMAT([Quantity_Sold], "#,##0")
+			        & ")"
+			    )
+			)
+			```
+		lineageTag: 22ec5244-057b-4f47-b17d-ca05af283640
+
+	measure All_Orders =
+			CALCULATE(
+			    [Total_Orders],
+			    ALL(
+			        'DIM_ORDERS'
+			    )
+			)
+		formatString: 0
+		lineageTag: 8fbe3624-9671-4fb3-a530-d23eb4fdeda1
+
+	measure '% Of_All_Orders' = ```
+			DIVIDE( 
+			    [Total_Orders],
+			    [All_Orders]
+			)
+			```
+		lineageTag: 36f162b7-cbca-494f-81b8-6589a72bfbab
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure All_Returns =
+			CALCULATE(
+			    [Total_Returnes],
+			    ALL(
+			        'DIM_ORDERS'
+			    )
+			)
+		formatString: 0
+		lineageTag: 8c3ef08c-d26f-4a4b-a651-260438ea4618
+
+	measure '% Of_All_Returns' =
+			DIVIDE(
+			    [Total_Returnes],
+			    [All_Returns])
+		lineageTag: a3a2ba85-80a7-4555-8946-44ba76e098fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Overall_Average_Price =
+			CALCULATE(
+			    [Average_Retail_Price],
+			    ALL(
+			        'DIM_PRODUCTS')
+			    )
+		lineageTag: e422a665-b13d-456c-8534-a9a535beecf0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Costs = ```
+			SUMX(
+			    'FCT_TRANSACTIONS',
+			    FCT_TRANSACTIONS[QUANTITY] *
+			    FCT_TRANSACTIONS[COST_AMOUNT]
+			)
+			
+			```
+		lineageTag: 02d0d2ba-7d01-4366-a558-f02902b629b7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Revenues =
+			CALCULATE(
+			SUMX(FCT_TRANSACTIONS,
+			    FCT_TRANSACTIONS[QUANTITY] *
+			    RELATED(DIM_PRODUCTS[UNIT_PRICE])),
+			    DIM_ORDERS[RETURN_FLAG] = FALSE()
+			)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: cbe0aff8-552f-466d-aeab-9f17254f06d4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Total_Profits = ```
+			
+			     [Total_Revenues] - [Total_Costs]
+			
+			```
+		lineageTag: df0e5322-39fe-4085-bb3e-5e83b0875965
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Average_Revenue_Per_Customer =
+			DIVIDE(
+			    [Total_Revenues],
+			    [Total_Customers]
+			)
+		lineageTag: a0bd470a-c7bf-4535-bdbf-8fcb70fddd85
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Revenue' =
+			CALCULATE(
+			    [Total_Revenues],
+			    DATESYTD(Dim_Date[Date])
+			)
+		lineageTag: ab459150-3610-46f9-bc14-ccb9faae3717
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Previous_Month_Reveneu =
+			CALCULATE(
+			    [Total_Revenues],
+			    PREVIOUSMONTH(Dim_Date[Date]))
+		lineageTag: f8632dde-f226-4648-bf2b-418654d12151
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Target_Revenues = [Previous_Month_Reveneu] * 1.1
+		lineageTag: f5bd5477-2f93-43c1-91ab-32414ee3ca99
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '10 Days_Rolling_Revenues' = ```
+			CALCULATE(
+			    [Total_Revenues],
+			    DATESINPERIOD(
+			        Dim_Date[Date],
+			        MAX(
+			            Dim_Date[Date]),
+			            -10,
+			            DAY)
+			    )
+			
+			```
+		lineageTag: 1d496b6a-edae-467e-8db7-f18bc5f0b7e3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Previous_Month_Returns =
+			CALCULATE(
+			    [Total_Returnes],
+			    PREVIOUSMONTH(Dim_Date[Date])
+			)
+		formatString: 0
+		lineageTag: db25ef7f-5742-4dcf-b39d-1290647bc1e1
+
+	measure Previous_Month_Orders =
+			CALCULATE(
+			    [Total_Orders],
+			    PREVIOUSMONTH(Dim_Date[Date])
+			)
+		formatString: 0
+		lineageTag: cb298709-43f8-4af2-99e5-82d1416180b6
+
+	measure Previous_Month_Profits =
+			CALCULATE(
+			    [Total_Profits],
+			    PREVIOUSMONTH(Dim_Date[Date])
+			)
+		lineageTag: ea3b7d80-8ff4-42b1-bcaa-484bb710eccc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Target_Orders = [Previous_Month_Orders] * 1.1
+		lineageTag: 8f2c831a-ae54-45cc-b8a9-b6d71a2046d7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Target_Profits = [Previous_Month_Profits] * 1.1
+		lineageTag: 7aec76a8-54e5-4fdc-8a9b-11833cbfdca0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90 Days_Rolling_Profits' =
+			CALCULATE(
+			    [Total_Profits],
+			    DATESINPERIOD(
+			        Dim_Date[Date],
+			        MAX(
+			            Dim_Date[Date]),
+			            -90,
+			            DAY)
+			    )
+		lineageTag: ca9e7ed2-d089-4920-a85d-a11a2f35d117
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure All_Discounts =
+			CALCULATE(
+			    [Total_Discounts],
+			    All(
+			        'DIM_ORDERS'
+			    ))
+		lineageTag: 3d4e5820-795d-48e9-83be-f5f7e0023ae9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Discounts =
+			CALCULATE(
+			    SUMX(
+			        FCT_TRANSACTIONS,
+			        VAR GrossAmount = FCT_TRANSACTIONS[QUANTITY] * RELATED(DIM_PRODUCTS[UNIT_PRICE])
+			        VAR DiscRaw = RELATED(DIM_ORDERS[DISCOUNT_PERCENTAGE])
+			        VAR DiscRate = IF(DiscRaw > 1, DIVIDE(DiscRaw, 100), DiscRaw)
+			        RETURN GrossAmount * DiscRate
+			    ),
+			    DIM_ORDERS[RETURN_FLAG] = FALSE()
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 66d85d4a-3afe-4b9f-9183-70f6859a2197
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Most_Sales_Representative = ```
+			
+			VAR TopRepTable = 
+			    TOPN(
+			        1,
+			        VALUES(DIM_ORDERS[SALES_REPRESENTATIVE]),
+			        CALCULATE(COUNTROWS(DIM_ORDERS)),
+			        DESC
+			    )
+			RETURN
+			    CONCATENATEX(
+			        TopRepTable,
+			        DIM_ORDERS[SALES_REPRESENTATIVE] & " (" & CALCULATE(COUNTROWS(DIM_ORDERS)) & ")",
+			        ", "
+			    )
+			
+			```
+		lineageTag: 61794f4c-5d65-4612-8f94-70e8a2653672
+
+	measure Most_Used_Payment_Method = ```
+			
+			VAR TopPaymentMethod = 
+			    TOPN(
+			        1,
+			        VALUES(DIM_ORDERS[PAYMENT_METHOD]),
+			        CALCULATE(COUNTROWS(DIM_ORDERS)),
+			        DESC
+			    )
+			RETURN
+			    CONCATENATEX(
+			        TopPaymentMethod,
+			        DIM_ORDERS[PAYMENT_METHOD] & " (" & CALCULATE(COUNTROWS(DIM_ORDERS)) & ")",
+			        ", "
+			    )
+			```
+		lineageTag: c861ca88-302a-4eca-837f-09d1923f4804
+
+	measure Most_Common_Return_Reason = ```
+			
+			VAR TopReason = 
+			    TOPN(
+			        1,
+			        VALUES(DIM_ORDERS[RETURN_REASON]),
+			        CALCULATE(
+			            COUNTROWS(DIM_ORDERS),
+			            DIM_ORDERS[RETURN_FLAG] = TRUE()
+			        ),
+			        DESC
+			    )
+			RETURN
+			     CONCATENATEX(
+			        TopReason,
+			        DIM_ORDERS[RETURN_REASON] & " (" & 
+			        CALCULATE(
+			            COUNTROWS(DIM_ORDERS),
+			            DIM_ORDERS[RETURN_FLAG] = TRUE()
+			        ) & ")",
+			        ", "
+			    )
+			```
+		lineageTag: b7aed2e5-22fe-45f5-97fb-4e6c79457e73
+
+	measure Most_Used_Shipping_Method = ```
+			
+			VAR TopShipping = 
+			    TOPN(
+			        1,
+			        VALUES(DIM_ORDERS[SHIPPING_METHOD]),
+			        CALCULATE(COUNTROWS(DIM_ORDERS)),
+			        DESC
+			    )
+			RETURN
+			    CONCATENATEX(
+			        TopShipping,
+			        DIM_ORDERS[SHIPPING_METHOD] & " (" & 
+			        CALCULATE(COUNTROWS(DIM_ORDERS)) & ")",
+			        ", "
+			    )
+			
+			```
+		lineageTag: 8aacc8fe-1004-4738-a5ff-7272e310e6ab
+
+	measure Most_Sales_Amount_Store = ```
+			
+			VAR TopStoreTable = 
+			    TOPN(
+			        1,
+			        VALUES(DIM_STORES[STORE_NAME]),
+			        [Total_Revenues],
+			        DESC
+			    )
+			RETURN
+			    MAXX(
+			        TopStoreTable,
+			        DIM_STORES[STORE_NAME] 
+			        & " (" 
+			        & FORMAT([Total_Revenues], "$#,##0") 
+			        & "|"
+			        & FORMAT(DISTINCTCOUNT(FCT_TRANSACTIONS[ORDER_ID]), "#,##0")
+			        & " Orders)"
+			    )
+			```
+		lineageTag: bddce147-26ed-4652-bb3c-adc7e2eafc92
+
+	measure Most_Sold_Product_By_Category = ```
+			
+			VAR TopProduct = 
+			    TOPN(1,
+			    VALUES(DIM_PRODUCTS[PRODUCT_NAME]),
+			    [Quantity_Sold],
+			    DESC
+			    )
+			RETURN(
+			    MAXX(
+			        TopProduct,
+			        [PRODUCT_NAME] 
+			        & " (" 
+			        & FORMAT([Quantity_Sold], "#,##0")
+			        & ")"
+			    )
+			)
+			
+			```
+		lineageTag: 7180bca7-cd30-4c67-b9d5-238c81ec59f5
+
+	measure Returned_Orders =
+			CALCULATE(
+			    DISTINCTCOUNT(FCT_TRANSACTIONS[ORDER_ID]),
+			    DIM_ORDERS[RETURN_FLAG] = TRUE())
+		formatString: 0
+		lineageTag: 1cd09466-8564-4416-9de7-3405e4333dd6
+
+	measure Total_Order_Customer_Detail =
+			
+			IF(
+			    HASONEVALUE(
+			        DIM_CUSTOMERS[CUSTOMER_ID]
+			    ),
+			    [Total_Orders],
+			    "-"
+			)
+		lineageTag: f12e5e29-1b88-45a5-ab95-d94f5a9248dd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Revenue_Customer_Detail =
+			
+			IF(
+			    HASONEVALUE(
+			        DIM_CUSTOMERS[CUSTOMER_ID]
+			    ),
+			    [Total_Revenues],
+			    "-"
+			)
+		lineageTag: b4e14891-d4b1-49e1-9d5b-cf75286f203b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Name_Customer_Detail =
+			
+			IF(
+			    HASONEVALUE(
+			        DIM_CUSTOMERS[CUSTOMER_ID]
+			    ),
+			    MAX(
+			        DIM_CUSTOMERS[CUSTOMER_NAME]
+			    ),
+			    "Multiple Customers"
+			)
+		lineageTag: 36626ee3-15e4-4322-9e44-133ca0ecdb9c
+
+	measure Orders_Target_Gap = [Total_Orders] - [Target_Orders]
+		lineageTag: ba0111eb-604f-4fa0-a8c5-50783712645c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenues_Target_Gap = [Total_Revenues] - [Target_Revenues]
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 8de1c67c-15d4-4fb6-9a0f-1998eefb84ad
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Profits_Target_Gap = [Total_Profits] - [Target_Profits]
+		lineageTag: 4fe34d9e-ad46-4a6a-958e-12c9ef3eacf5
+
+	measure Adjusted_Price = [Average_Retail_Price] * (1 + 'Price Adjustment (%)'[Price Adjustment (%) Value])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 83f0ed85-7af8-407a-9fb9-594358c888e5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Adjusted_Revenues =
+			
+			SUMX(
+			    FCT_TRANSACTIONS,
+			    FCT_TRANSACTIONS[QUANTITY] *
+			    [Adjusted_Price]
+			)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: ba412a66-00a5-4453-a639-fe801cb766c9
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Adjusted_Profits = [Adjusted_Revenues] - [Total_Costs]
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 197b8918-3275-4ad9-9e2d-1a0b51cfd7a5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Avg Delivery Days' =
+			
+			AVERAGE(DIM_ORDERS[DELIVERY_DAYS])
+		lineageTag: 28c9276f-4d8c-43b7-97d9-31d995262cfd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Average_Orders_Per_Customer =
+			DIVIDE(
+			    [Total_Orders],
+			    [Total_Customers]
+			)
+		lineageTag: 916caf86-28cb-4c04-8451-7d1807ba599b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Measure
+		lineageTag: 9b57e545-b590-4e64-8422-a65a37213c9b
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure Average_Returns_Per_Customer =
+			DIVIDE(
+			    [Total_Returnes],
+			    [Total_Customers]
+			)
+		lineageTag: 7d2fd35c-4c53-481b-a459-0a95a3967751
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Active_Filters_Text =
+			VAR fYear =
+			    IF(
+			        ISFILTERED(Dim_Date[Year]),
+			        "Year: " & IF(COUNTROWS(VALUES(Dim_Date[Year])) > 2, COUNTROWS(VALUES(Dim_Date[Year])) & " selected", CONCATENATEX(VALUES(Dim_Date[Year]), Dim_Date[Year], ", "))
+			    )
+			VAR fMonth =
+			    IF(
+			        ISFILTERED(Dim_Date[Month_Name]),
+			        "Month: " & IF(COUNTROWS(VALUES(Dim_Date[Month_Name])) > 2, COUNTROWS(VALUES(Dim_Date[Month_Name])) & " selected", CONCATENATEX(VALUES(Dim_Date[Month_Name]), Dim_Date[Month_Name], ", "))
+			    )
+			VAR fCountry =
+			    IF(
+			        ISFILTERED(DIM_STORES[COUNTRY]),
+			        "Country: " & IF(COUNTROWS(VALUES(DIM_STORES[COUNTRY])) > 2, COUNTROWS(VALUES(DIM_STORES[COUNTRY])) & " selected", CONCATENATEX(VALUES(DIM_STORES[COUNTRY]), DIM_STORES[COUNTRY], ", "))
+			    )
+			VAR fRegion =
+			    IF(
+			        ISFILTERED(DIM_STORES[REGION]),
+			        "Region: " & IF(COUNTROWS(VALUES(DIM_STORES[REGION])) > 2, COUNTROWS(VALUES(DIM_STORES[REGION])) & " selected", CONCATENATEX(VALUES(DIM_STORES[REGION]), DIM_STORES[REGION], ", "))
+			    )
+			VAR fStore =
+			    IF(
+			        ISFILTERED(DIM_STORES[STORE_NAME]),
+			        "Store: " & IF(COUNTROWS(VALUES(DIM_STORES[STORE_NAME])) > 2, COUNTROWS(VALUES(DIM_STORES[STORE_NAME])) & " selected", CONCATENATEX(VALUES(DIM_STORES[STORE_NAME]), DIM_STORES[STORE_NAME], ", "))
+			    )
+			VAR fCategory =
+			    IF(
+			        ISFILTERED(DIM_PRODUCTS[PRODUCT_CATEGORY]),
+			        "Category: " & IF(COUNTROWS(VALUES(DIM_PRODUCTS[PRODUCT_CATEGORY])) > 2, COUNTROWS(VALUES(DIM_PRODUCTS[PRODUCT_CATEGORY])) & " selected", CONCATENATEX(VALUES(DIM_PRODUCTS[PRODUCT_CATEGORY]), DIM_PRODUCTS[PRODUCT_CATEGORY], ", "))
+			    )
+			VAR fProduct =
+			    IF(
+			        ISFILTERED(DIM_PRODUCTS[PRODUCT_NAME]),
+			        "Product: " & IF(COUNTROWS(VALUES(DIM_PRODUCTS[PRODUCT_NAME])) > 1, COUNTROWS(VALUES(DIM_PRODUCTS[PRODUCT_NAME])) & " selected", CONCATENATEX(VALUES(DIM_PRODUCTS[PRODUCT_NAME]), DIM_PRODUCTS[PRODUCT_NAME], ", "))
+			    )
+			VAR fChannel =
+			    IF(
+			        ISFILTERED(DIM_ORDERS[SALES_CHANNEL]),
+			        "Channel: " & IF(COUNTROWS(VALUES(DIM_ORDERS[SALES_CHANNEL])) > 2, COUNTROWS(VALUES(DIM_ORDERS[SALES_CHANNEL])) & " selected", CONCATENATEX(VALUES(DIM_ORDERS[SALES_CHANNEL]), DIM_ORDERS[SALES_CHANNEL], ", "))
+			    )
+			VAR fStatus =
+			    IF(
+			        ISFILTERED(DIM_ORDERS[ORDER_STATUS]),
+			        "Status: " & IF(COUNTROWS(VALUES(DIM_ORDERS[ORDER_STATUS])) > 2, COUNTROWS(VALUES(DIM_ORDERS[ORDER_STATUS])) & " selected", CONCATENATEX(VALUES(DIM_ORDERS[ORDER_STATUS]), DIM_ORDERS[ORDER_STATUS], ", "))
+			    )
+			VAR fPayment =
+			    IF(
+			        ISFILTERED(DIM_ORDERS[PAYMENT_METHOD]),
+			        "Payment: " & IF(COUNTROWS(VALUES(DIM_ORDERS[PAYMENT_METHOD])) > 2, COUNTROWS(VALUES(DIM_ORDERS[PAYMENT_METHOD])) & " selected", CONCATENATEX(VALUES(DIM_ORDERS[PAYMENT_METHOD]), DIM_ORDERS[PAYMENT_METHOD], ", "))
+			    )
+			VAR fShipping =
+			    IF(
+			        ISFILTERED(DIM_ORDERS[SHIPPING_METHOD]),
+			        "Shipping: " & IF(COUNTROWS(VALUES(DIM_ORDERS[SHIPPING_METHOD])) > 2, COUNTROWS(VALUES(DIM_ORDERS[SHIPPING_METHOD])) & " selected", CONCATENATEX(VALUES(DIM_ORDERS[SHIPPING_METHOD]), DIM_ORDERS[SHIPPING_METHOD], ", "))
+			    )
+			VAR fRep =
+			    IF(
+			        ISFILTERED(DIM_ORDERS[SALES_REPRESENTATIVE]),
+			        "Rep: " & IF(COUNTROWS(VALUES(DIM_ORDERS[SALES_REPRESENTATIVE])) > 2, COUNTROWS(VALUES(DIM_ORDERS[SALES_REPRESENTATIVE])) & " selected", CONCATENATEX(VALUES(DIM_ORDERS[SALES_REPRESENTATIVE]), DIM_ORDERS[SALES_REPRESENTATIVE], ", "))
+			    )
+			VAR fSegment =
+			    IF(
+			        ISFILTERED(DIM_CUSTOMERS[CUSTOMER_SEGMENT]),
+			        "Segment: " & IF(COUNTROWS(VALUES(DIM_CUSTOMERS[CUSTOMER_SEGMENT])) > 2, COUNTROWS(VALUES(DIM_CUSTOMERS[CUSTOMER_SEGMENT])) & " selected", CONCATENATEX(VALUES(DIM_CUSTOMERS[CUSTOMER_SEGMENT]), DIM_CUSTOMERS[CUSTOMER_SEGMENT], ", "))
+			    )
+			VAR fGender =
+			    IF(
+			        ISFILTERED(DIM_CUSTOMERS[CUSTOMER_GENDER]),
+			        "Gender: " & IF(COUNTROWS(VALUES(DIM_CUSTOMERS[CUSTOMER_GENDER])) > 2, COUNTROWS(VALUES(DIM_CUSTOMERS[CUSTOMER_GENDER])) & " selected", CONCATENATEX(VALUES(DIM_CUSTOMERS[CUSTOMER_GENDER]), DIM_CUSTOMERS[CUSTOMER_GENDER], ", "))
+			    )
+			VAR fAge =
+			    IF(
+			        ISFILTERED(DIM_CUSTOMERS[Age Group]),
+			        "Age: " & IF(COUNTROWS(VALUES(DIM_CUSTOMERS[Age Group])) > 2, COUNTROWS(VALUES(DIM_CUSTOMERS[Age Group])) & " selected", CONCATENATEX(VALUES(DIM_CUSTOMERS[Age Group]), DIM_CUSTOMERS[Age Group], ", "))
+			    )
+			VAR FilterTable =
+			    FILTER(
+			        {
+			            fYear, fMonth, fCountry, fRegion, fStore,
+			            fCategory, fProduct, fChannel, fStatus,
+			            fPayment, fShipping, fRep, fSegment, fGender, fAge
+			        },
+			        NOT ISBLANK([Value])
+			    )
+			VAR Combined = CONCATENATEX(FilterTable, [Value], "  |  ")
+			RETURN
+			    IF(
+			        LEN(Combined) > 0,
+			        "Active Filters:  " & Combined,
+			        "Active Filters:  All Data"
+			    )
+		lineageTag: 6c9a1e3d-4f5b-4ac3-bd7e-8f9a0b1c2d3e
+
+	partition Mesures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,35 @@
+relationship 403e341b-4840-d5bb-f887-52459c3c8764
+	fromColumn: DIM_ORDERS.CUSTOMER_ID
+	toColumn: DIM_CUSTOMERS.CUSTOMER_ID
+
+relationship 52e4e939-bb4c-d873-630e-c9e28821cb1c
+	fromColumn: DIM_ORDERS.PRODUCT_ID
+	toColumn: DIM_PRODUCTS.PRODUCT_ID
+
+relationship bbbd2dbf-3263-8df0-878b-c7ed7f4620c2
+	fromColumn: DIM_ORDERS.STORE_ID
+	toColumn: DIM_STORES.STORE_ID
+
+relationship 451a7793-f53d-c50e-f426-30e1741a7f48
+	fromColumn: FCT_TRANSACTIONS.ORDER_ID
+	toColumn: DIM_ORDERS.ORDER_ID
+
+relationship 5e6dd381-5615-a09a-2918-951ce666855f
+	isActive: false
+	fromColumn: FCT_TRANSACTIONS.STORE_ID
+	toColumn: DIM_STORES.STORE_ID
+
+relationship 3ca9bb8a-4e64-6559-f29a-0520383fc1ab
+	isActive: false
+	fromColumn: FCT_TRANSACTIONS.CUSTOMER_ID
+	toColumn: DIM_CUSTOMERS.CUSTOMER_ID
+
+relationship 2cbf0cee-e341-f843-4011-c7af8b4f9ed6
+	isActive: false
+	fromColumn: FCT_TRANSACTIONS.PRODUCT_ID
+	toColumn: DIM_PRODUCTS.PRODUCT_ID
+
+relationship bc32d7e9-efe6-414c-db3a-ad97ef66719f
+	fromColumn: DIM_ORDERS.ORDER_DATE
+	toColumn: Dim_Date.Date
+

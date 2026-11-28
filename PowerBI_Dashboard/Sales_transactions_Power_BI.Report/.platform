@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Sales_transactions_Power_BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aa6ee2a5-e1d4-4580-92f7-4180391f746a"
+  }
+}

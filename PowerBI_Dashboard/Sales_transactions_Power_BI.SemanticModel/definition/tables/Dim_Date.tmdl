@@ -1,0 +1,120 @@
+table Dim_Date
+	lineageTag: 5192d9b1-d9dc-4837-ad0a-06a898360357
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 1c8d4be1-3eec-4cd4-8e65-7651901cf1a5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start_Of_Week = Dim_Date[Date] - WEEKDAY(Dim_Date[Date], 1) + 1
+		formatString: General Date
+		lineageTag: ec3bf513-f42a-473f-a918-9cb8ba68b247
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start_Of_Month = STARTOFMONTH( Dim_Date[Date])
+		formatString: General Date
+		lineageTag: ee697faf-41b6-470c-8f11-0ceb69091985
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start_Of_Quarter = STARTOFQUARTER(Dim_Date[Date])
+		formatString: General Date
+		lineageTag: 5d4b0a3f-6caf-4fb1-968b-076ea314aa40
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start_Of_Year = STARTOFYEAR(Dim_Date[Date])
+		formatString: General Date
+		lineageTag: 251ad8a9-9413-423d-beb1-9b0d7a9a9530
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day_Name = FORMAT( Dim_Date[Date], "dddd")
+		lineageTag: a0cecb9d-50b8-4824-9289-82113aca4bd1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Name = FORMAT(Dim_Date[Date], "mmmm")
+		lineageTag: 32481acf-ac22-4ff7-8e15-d32b49769188
+		summarizeBy: none
+		sortByColumn: Month_Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Number = MONTH(Dim_Date[Date])
+		formatString: 0
+		lineageTag: 4f96d657-f520-4d6a-816b-dd6a181b1fe5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Month_Year = FORMAT(Dim_Date[Date], "mmm yyyy")
+		lineageTag: 3e3cc1ba-6ca5-423a-9a56-389172cc0f27
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter_Number = QUARTER(Dim_Date[Date])
+		isHidden
+		formatString: 0
+		lineageTag: 6e8b9c1a-4d32-4f7a-9b12-8a7c6d5e4f30
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Quarter = "Q" & QUARTER(Dim_Date[Date])
+		lineageTag: 7f9c0d2b-5e43-4a8b-ac23-9b8d7e6f5a41
+		summarizeBy: none
+		sortByColumn: Quarter_Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year = YEAR(Dim_Date[Date])
+		formatString: 0
+		lineageTag: b90294a7-62bc-4419-9a00-492317dcbf18
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 8a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+
+		level Year
+			lineageTag: 9b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e
+			column: Year
+
+		level Quarter
+			lineageTag: ac3d4e5f-6a7b-4c8d-ae9f-1a2b3c4d5e6f
+			column: Quarter
+
+		level Month
+			lineageTag: bd4e5f6a-7b8c-4d9e-bf0a-2b3c4d5e6f7a
+			column: Month_Name
+
+		level Date
+			lineageTag: ce5f6a7b-8c9d-4e0f-c01b-3c4d5e6f7a8b
+			column: Date
+
+	partition Dim_Date = calculated
+		mode: import
+		source = ```
+				
+				VAR MinYear = YEAR(MIN(DIM_ORDERS[ORDER_DATE])) 
+				VAR MaxYear = YEAR(MAX(DIM_ORDERS[ORDER_DATE]))
+				RETURN 
+				   CALENDAR(DATE(MinYear, 1, 1), DATE(MaxYear, 12, 31))
+				```
+
+	annotation PBI_Id = a2dce969ed864c36b7d10e9fb2666dd5

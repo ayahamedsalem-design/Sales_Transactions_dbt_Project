@@ -1,0 +1,69 @@
+table DIM_STORES
+	lineageTag: 9ed47e70-a543-41ad-acb0-2be412dbebda
+
+	column STORE_ID
+		dataType: string
+		lineageTag: 08b64c65-1acf-4884-9de4-bba09f36a4f6
+		summarizeBy: none
+		sourceColumn: STORE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STORE_NAME
+		dataType: string
+		lineageTag: 205e7f0f-9911-4c5c-9dff-2f825e80f4e6
+		summarizeBy: none
+		sourceColumn: STORE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column COUNTRY
+		dataType: string
+		lineageTag: 186b320c-1568-4273-a8cc-4208b5475949
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: COUNTRY
+
+		annotation SummarizationSetBy = Automatic
+
+	column CITY
+		dataType: string
+		lineageTag: bafde2bb-5ea6-481f-9a09-f12b0aff71b5
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: CITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION
+		dataType: string
+		lineageTag: 8dd01bef-87fc-4df4-941d-b187b47f63e4
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_STORES = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("JBTBJML-WY02104.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    CLEANED_SALES_TRANSACTIONS_Database = Source{[Name="CLEANED_SALES_TRANSACTIONS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = CLEANED_SALES_TRANSACTIONS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    DIM_STORES_Table = PUBLIC_Schema{[Name="DIM_STORES",Kind="Table"]}[Data],
+				    #"Replaced Value" = Table.ReplaceValue(DIM_STORES_Table,"NRW","North Rhine-Westphalia",Replacer.ReplaceText,{"REGION"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Northeast","North East",Replacer.ReplaceText,{"REGION"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","British columbia","British Columbia",Replacer.ReplaceText,{"REGION"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","Midwest","Mid West",Replacer.ReplaceText,{"REGION"}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Replaced Value3",{{"STORE_ID", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"STORE_ID", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"STORE_ID", Text.Upper, type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Uppercased Text", {"STORE_ID"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

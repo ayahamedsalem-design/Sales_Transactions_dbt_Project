@@ -1,0 +1,51 @@
+table 'Product Metric Selection'
+	lineageTag: e8e773cc-c755-4b3f-a4a1-c7e775f117aa
+
+	column 'Product Metric Selection'
+		lineageTag: c5d61340-0973-4c95-909e-e01f8e9a3cac
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Product Metric Selection Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Product Metric Selection Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Metric Selection Fields'
+		isHidden
+		lineageTag: 8ae4000c-0243-4a93-9bbf-3cd7dcd0f7e6
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Product Metric Selection Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Metric Selection Order'
+		isHidden
+		formatString: 0
+		lineageTag: bc7c3fe9-e731-4b5a-b191-0508f5956bbc
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Metric Selection' = calculated
+		mode: import
+		source =
+				{
+				    ("Total Orders", NAMEOF('Mesures'[Total_Orders]), 0),
+				    ("Total Revenues", NAMEOF('Mesures'[Total_Revenues]), 1),
+				    ("Total Profits", NAMEOF('Mesures'[Total_Profits]), 2),
+				    ("Total Returnes", NAMEOF('Mesures'[Total_Returnes]), 3),
+				    ("Return Rate", NAMEOF('Mesures'[Return_Rate]), 4)
+				}
+
+	annotation PBI_Id = ed46ffd96f41418789e78d3aa178d23b
+

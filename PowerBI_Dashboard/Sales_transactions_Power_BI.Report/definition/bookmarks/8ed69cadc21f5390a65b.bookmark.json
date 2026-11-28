@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Hide Customer Slicer Panel",
+  "name": "8ed69cadc21f5390a65b",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "77f9ffc2f519575ab422",
+      "f201193151fb5d348091",
+      "09eeb46c60ae54309e3c",
+      "9ebd4e8cf30b5126ab72",
+      "a86ad9146d60505a8d99",
+      "25302873bc785a61b1e0",
+      "ec9ac34ff95655109cab",
+      "fd0bbbaa54265c0c823d",
+      "14ed76955218525db021",
+      "bf18b6f79f6959029f74"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "d1bd233af175a58f89e1",
+    "sections": {
+      "d1bd233af175a58f89e1": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "77f9ffc2f519575ab422": {
+            "isHidden": true
+          }
+        }
+      }
+    }
+  }
+}

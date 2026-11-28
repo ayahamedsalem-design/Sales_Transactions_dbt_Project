@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	maxParallelismPerRefresh: 1
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Mesures","DIM_CUSTOMERS","DIM_ORDERS","DIM_PRODUCTS","DIM_STORES","FCT_TRANSACTIONS"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Mesures
+ref table DIM_CUSTOMERS
+ref table DIM_ORDERS
+ref table DIM_PRODUCTS
+ref table DIM_STORES
+ref table FCT_TRANSACTIONS
+ref table Dim_Date
+ref table 'Price Adjustment (%)'
+ref table 'Product Metric Selection'
+ref table 'Customer Metric Selection'
+
+ref role 'United States'
+ref role France
+ref role Australia
+ref role Canada
+ref role 'United Kingdom'
+ref role Germany
+
+ref cultureInfo en-US
+

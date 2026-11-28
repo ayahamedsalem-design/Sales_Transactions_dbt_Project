@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2d8e167499ee1e4b29fd",
+  "displayName": "Exec Dashboard",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "ThemeDataColor": {
+                    "ColorId": 0,
+                    "Percent": 0
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "55e6d2ef5cf860cc31b8",
+      "target": "c60bbf93d47b1bca3d02",
+      "type": "NoFilter"
+    },
+    {
+      "source": "55e6d2ef5cf860cc31b8",
+      "target": "14f26b56ec918e88f2da",
+      "type": "NoFilter"
+    },
+    {
+      "source": "55e6d2ef5cf860cc31b8",
+      "target": "ebb30eac178223d3bf95",
+      "type": "NoFilter"
+    },
+    {
+      "source": "55e6d2ef5cf860cc31b8",
+      "target": "2029ac53cc871a1cb94c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6348b06b52e22c93c8b4",
+      "target": "30cdcac3f30ab956d6ab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6348b06b52e22c93c8b4",
+      "target": "1afe60e50067f738d4c0",
+      "type": "NoFilter"
+    }
+  ]
+}

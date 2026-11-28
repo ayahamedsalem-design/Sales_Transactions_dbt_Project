@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Show Exec Slicer Panel",
+  "name": "8e71485503accbb8887c",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "4465020417035feb21e8",
+      "5f9445996f1dfc551aee",
+      "9728fef390c41bcadeb2",
+      "250bd111ee75e1039eed",
+      "731e1598a0cb57b28ea4",
+      "9d90b2b8d9170f4feb93",
+      "699b046423ff5fa8b60d",
+      "98436ceb31a45f4c8a27",
+      "0fb555be407857f9b3db",
+      "1ed5b4a22a36537ca408"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "2d8e167499ee1e4b29fd",
+    "sections": {
+      "2d8e167499ee1e4b29fd": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "4465020417035feb21e8": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

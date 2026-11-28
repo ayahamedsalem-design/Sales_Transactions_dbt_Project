@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Show Map Slicer Panel",
+  "name": "05967570239b5cdbbbf1",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "392a5cc36d4356da82ac",
+      "5662d47bb74f55478326",
+      "ea077b57d8b45124bf75",
+      "58a0b2f28cf15461946c",
+      "09fb41ab6fb7596d9678",
+      "46fb327ad9cf5c97b2ab",
+      "48d06944b0e2587d8ea0",
+      "5780cb5ecf42519bb13a"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "f0b3a0ba0b9a16e2c072",
+    "sections": {
+      "f0b3a0ba0b9a16e2c072": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "392a5cc36d4356da82ac": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

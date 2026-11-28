@@ -1,0 +1,7 @@
+role France
+	modelPermission: read
+
+	tablePermission DIM_STORES = [COUNTRY] == "France"
+
+	annotation PBI_Id = a906d25186c04eb0b7531f40a6331342
+

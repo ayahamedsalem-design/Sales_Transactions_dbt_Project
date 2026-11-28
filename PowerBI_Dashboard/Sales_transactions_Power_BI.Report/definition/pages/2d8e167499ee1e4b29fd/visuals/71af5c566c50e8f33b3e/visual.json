@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "71af5c566c50e8f33b3e",
+  "position": {
+    "x": 188.08496926650403,
+    "y": 30.28709438707144,
+    "z": 2000,
+    "height": 128,
+    "width": 1024.6701570680627,
+    "tabOrder": 16000
+  },
+  "visualGroup": {
+    "displayName": "KPIs",
+    "groupMode": "ScaleMode"
+  }
+}

@@ -1,0 +1,99 @@
+table FCT_TRANSACTIONS
+	lineageTag: 0ea98ac0-7305-495e-be61-2825cc574429
+
+	column TRANSACTION_ID
+		dataType: string
+		lineageTag: 60dec51d-bd38-439f-a91c-315f9d052ea2
+		summarizeBy: none
+		sourceColumn: TRANSACTION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: string
+		lineageTag: 710088d1-6f33-40a8-9666-d11ad2eb0cac
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_ID
+		dataType: string
+		lineageTag: 1a5b016c-91d0-49b7-8383-e9183c573c92
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column STORE_ID
+		dataType: string
+		lineageTag: bccce48f-fc94-4fb3-a1af-87747e5a18ea
+		summarizeBy: none
+		sourceColumn: STORE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: 4ed4d620-30e5-4528-bda1-04554bf79b0d
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column QUANTITY
+		dataType: double
+		lineageTag: db235c55-0519-497c-89a9-b2320a4dd400
+		summarizeBy: sum
+		sourceColumn: QUANTITY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALES_AMOUNT
+		dataType: decimal
+		lineageTag: 0a1209a2-69fd-438c-b26f-332de48ede34
+		summarizeBy: sum
+		sourceColumn: SALES_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COST_AMOUNT
+		dataType: decimal
+		lineageTag: 5e115dc6-9380-44c2-b83b-0d542396c462
+		summarizeBy: sum
+		sourceColumn: COST_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PROFIT
+		dataType: decimal
+		lineageTag: 93d8011b-d2c3-4413-9dc4-b4b4089fb732
+		summarizeBy: sum
+		sourceColumn: PROFIT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FCT_TRANSACTIONS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("JBTBJML-WY02104.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    CLEANED_SALES_TRANSACTIONS_Database = Source{[Name="CLEANED_SALES_TRANSACTIONS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = CLEANED_SALES_TRANSACTIONS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    FCT_TRANSACTIONS_Table = PUBLIC_Schema{[Name="FCT_TRANSACTIONS",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(FCT_TRANSACTIONS_Table,{{"SALES_AMOUNT", Currency.Type}, {"COST_AMOUNT", Currency.Type}, {"PROFIT", Currency.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

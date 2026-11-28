@@ -1,0 +1,75 @@
+table DIM_PRODUCTS
+	lineageTag: 16df0118-a9f0-4e2a-ba99-f8d00483e56b
+
+	column PRODUCT_ID
+		dataType: string
+		lineageTag: f7f5644d-1ab0-4df6-9a26-7ee8c7035e8a
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: f9637a00-b062-4a20-8884-3aceeb43954b
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_CATEGORY
+		dataType: string
+		lineageTag: 75ad7676-e780-4395-b6de-11a146c88b0d
+		summarizeBy: none
+		sourceColumn: PRODUCT_CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_SUBCATEGORY
+		dataType: string
+		lineageTag: fe44a10a-f591-490c-8774-8e96e06fdc70
+		summarizeBy: none
+		sourceColumn: PRODUCT_SUBCATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column INVENTORY_LEVEL
+		dataType: double
+		lineageTag: b5e8e4a8-efe1-4bb8-ada6-a80aa74135ca
+		summarizeBy: none
+		sourceColumn: INVENTORY_LEVEL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UNIT_PRICE
+		dataType: decimal
+		lineageTag: 9b4078e3-b8b9-42d1-8cb5-b0ae93c48657
+		summarizeBy: none
+		sourceColumn: UNIT_PRICE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DIM_PRODUCTS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("JBTBJML-WY02104.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    CLEANED_SALES_TRANSACTIONS_Database = Source{[Name="CLEANED_SALES_TRANSACTIONS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = CLEANED_SALES_TRANSACTIONS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    DIM_PRODUCTS_Table = PUBLIC_Schema{[Name="DIM_PRODUCTS",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(DIM_PRODUCTS_Table,{{"UNIT_PRICE", Currency.Type}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Changed Type",{{"PRODUCT_ID", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"PRODUCT_ID", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"PRODUCT_ID", Text.Upper, type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Uppercased Text", {"PRODUCT_ID"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

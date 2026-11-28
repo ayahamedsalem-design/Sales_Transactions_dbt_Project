@@ -1,0 +1,105 @@
+table DIM_CUSTOMERS
+	lineageTag: 394ec1fb-d8ba-4d2e-aed9-2c4812e6ec6d
+
+	column CUSTOMER_ID
+		dataType: string
+		lineageTag: 64e0ff91-83e6-49c1-98e3-61c10ba3b575
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_NAME
+		dataType: string
+		lineageTag: 82960706-837d-48b7-ad09-5fe6059df304
+		summarizeBy: none
+		sourceColumn: CUSTOMER_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_AGE
+		dataType: double
+		lineageTag: ac575d27-47c5-4c5a-8a89-4ed40e37ee1e
+		summarizeBy: none
+		sourceColumn: CUSTOMER_AGE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CUSTOMER_GENDER
+		dataType: string
+		lineageTag: 4d822193-49c1-4149-82e9-2fa4b4eae157
+		summarizeBy: none
+		sourceColumn: CUSTOMER_GENDER
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_SEGMENT
+		dataType: string
+		lineageTag: a2af61ee-4c85-4c12-9504-f06eb2ead833
+		summarizeBy: none
+		sourceColumn: CUSTOMER_SEGMENT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_ID_Name = ```
+			DIM_CUSTOMERS[CUSTOMER_ID] & " " & DIM_CUSTOMERS[CUSTOMER_NAME] 
+			```
+		lineageTag: 15155141-cfb5-4f19-8f6d-de117b106185
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group Order' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(DIM_CUSTOMERS[CUSTOMER_AGE]), 6,
+			    DIM_CUSTOMERS[CUSTOMER_AGE] < 25, 1,
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 34, 2,
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 44, 3,
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 54, 4,
+			    5
+			)
+		isHidden
+		formatString: 0
+		lineageTag: 4a7e9c1b-2d3f-48a1-9b5c-6d7e8f9a0b1c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Group' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(DIM_CUSTOMERS[CUSTOMER_AGE]), "Unknown",
+			    DIM_CUSTOMERS[CUSTOMER_AGE] < 25, "Under 25",
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 34, "25-34",
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 44, "35-44",
+			    DIM_CUSTOMERS[CUSTOMER_AGE] <= 54, "45-54",
+			    "55+"
+			)
+		lineageTag: 5b8f0d2c-3e4a-49b2-ac6d-7e8f9a0b1c2d
+		summarizeBy: none
+		sortByColumn: 'Age Group Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CUSTOMERS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("JBTBJML-WY02104.snowflakecomputing.com","COMPUTE_WH",[Implementation="2.0"]),
+				    CLEANED_SALES_TRANSACTIONS_Database = Source{[Name="CLEANED_SALES_TRANSACTIONS",Kind="Database"]}[Data],
+				    PUBLIC_Schema = CLEANED_SALES_TRANSACTIONS_Database{[Name="PUBLIC",Kind="Schema"]}[Data],
+				    DIM_CUSTOMERS_Table = PUBLIC_Schema{[Name="DIM_CUSTOMERS",Kind="Table"]}[Data],
+				    #"Trimmed Text" = Table.TransformColumns(DIM_CUSTOMERS_Table,{{"CUSTOMER_ID", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"CUSTOMER_ID", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"CUSTOMER_ID", Text.Upper, type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Uppercased Text", {"CUSTOMER_ID"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
