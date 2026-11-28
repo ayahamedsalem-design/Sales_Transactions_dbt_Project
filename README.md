@@ -118,7 +118,7 @@ erDiagram
 | `Mesures` | Measures Table | 40+ organized DAX measures (KPIs, Time Intelligence, Rolling Windows, Top-N Insights, What-If, Active Filters) |
 | `Price Adjustment (%)` | What-If Parameter | `GENERATESERIES(-1, 1, 0.1)` driving `Adjusted_Price`, `Adjusted_Revenues`, and `Adjusted_Profits` |
 | `Product Metric Selection` | Field Parameter | Switches between `Total Orders`, `Total Revenues`, `Total Profits`, `Total Returns`, and `Return Rate` |
-| `Customer Metric Selection` | Field Parameter | Switches between `Total Customers` and `Average Revenue Per Customer` |
+| `Customer Metric Selection` | Field Parameter | Switches between `Total Customers`, `Average Revenues Per Customer` and `Average Returns Per Customer` |
 
 ---
 
